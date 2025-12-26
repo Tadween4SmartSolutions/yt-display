@@ -115,8 +115,25 @@ def index():
 @app.route("/files")
 @login_required
 def list_files():
-    files = sorted(f for f in os.listdir(DATA_DIR) if f.endswith(".json"))
-    return render_template("files.html", files=files)
+    files_data = []
+    for filename in os.listdir(DATA_DIR):
+        if filename.endswith(".json"):
+            file_path = os.path.join(DATA_DIR, filename)
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    title = data.get("title", filename)
+            except Exception:
+                title = filename
+            
+            files_data.append({
+                "filename": filename,
+                "title": title
+            })
+    
+    # Sort by title
+    files_data.sort(key=lambda x: x["title"])
+    return render_template("files.html", files=files_data)
 
 
 @app.route("/files/<filename>")
