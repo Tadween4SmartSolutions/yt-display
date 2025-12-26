@@ -1,86 +1,71 @@
-<!doctype html>
-<html>
-<head>
-    <title>{{ filename }}</title>
-    <style>
-        .pagination {
-            display: flex;
-            justify-content: center;
-            margin: 20px 0;
-        }
-        .pagination a {
-            color: black;
-            padding: 8px 16px;
-            text-decoration: none;
-            border: 1px solid #ddd;
-            margin: 0 4px;
-        }
-        .pagination a.active {
-            background-color: #4CAF50;
-            color: white;
-            border: 1px solid #4CAF50;
-        }
-        .pagination a:hover:not(.active) {
-            background-color: #ddd;
-        }
-        .video-list {
-            margin: 20px 0;
-        }
-    </style>
-</head>
-<body>
-    <h2>{{ data.title }}</h2>
-    <p><strong>Playlist ID:</strong> {{ data.playlist_id }}</p>
-    <p><strong>Total Videos:</strong> {{ data.total_videos }}</p>
+{% extends 'base.html' %}
 
-    <hr>
+{% block title %}{{ data.title }} - YT Manager{% endblock %}
 
+{% block content %}
+<div style="margin-bottom: 20px;">
+    <a href="{{ url_for('list_files') }}" style="color: #8b949e; font-size: 0.9rem;">&larr; Back to Library</a>
+</div>
+
+<div class="card">
+    <div style="border-bottom: 1px solid var(--glass-border); padding-bottom: 20px; margin-bottom: 20px;">
+        <h1 style="font-size: 1.8rem; margin-bottom: 10px;">{{ data.title }}</h1>
+        <div style="display: flex; gap: 20px; color: #8b949e; font-size: 0.9rem;">
+            <span><strong>ID:</strong> {{ data.playlist_id }}</span>
+            <span><strong>Videos:</strong> {{ data.total_videos }}</span>
+        </div>
+    </div>
+
+    <!-- Pagination Logic -->
     {% set videos_per_page = 20 %}
     {% set page = request.args.get('page', 1) | int %}
     {% set start_index = (page - 1) * videos_per_page %}
     {% set end_index = start_index + videos_per_page %}
     {% set paginated_videos = data.videos[start_index:end_index] %}
 
-    <div class="video-list">
-        <ol start="{{ start_index + 1 }}">
-            {% for video in paginated_videos %}
-                <li>
-                    <a href="{{ video.url }}" target="_blank">
-                        {{ video.title }}
-                    </a>
-                </li>
-            {% endfor %}
-        </ol>
+    <div class="video-list-container">
+        {% for video in paginated_videos %}
+        <div class="video-item">
+            <span class="video-number">{{ start_index + loop.index }}</span>
+            <a href="{{ video.url }}" target="_blank" style="flex: 1; color: var(--text-color);">
+                {{ video.title }}
+            </a>
+            <a href="{{ video.url }}" target="_blank"
+                style="color: var(--primary-color); font-size: 0.85rem; margin-left: 10px;">
+                Watch &nearr;
+            </a>
+        </div>
+        {% endfor %}
     </div>
 
-    <!-- Pagination controls -->
+    <!-- Pagination Controls -->
     {% if data.videos|length > videos_per_page %}
-        <div class="pagination">
-            {% set total_pages = (data.videos|length / videos_per_page)|round(0, 'ceil')|int %}
-            
-            {% if page > 1 %}
-                <a href="?page=1">&laquo;&laquo; First</a>
-                <a href="?page={{ page - 1 }}">&laquo; Previous</a>
-            {% endif %}
-            
-            {% for p in range(1, total_pages + 1) %}
-                {% if p == page %}
-                    <a href="?page={{ p }}" class="active">{{ p }}</a>
-                {% else %}
-                    <a href="?page={{ p }}">{{ p }}</a>
-                {% endif %}
-            {% endfor %}
-            
-            {% if page < total_pages %}
-                <a href="?page={{ page + 1 }}">Next &raquo;</a>
-                <a href="?page={{ total_pages }}">Last &raquo;&raquo;</a>
-            {% endif %}
-        </div>
-    {% endif %}
+    <div class="pagination">
+        {% set total_pages = (data.videos|length / videos_per_page)|round(0, 'ceil')|int %}
 
-    <p>
-        <a href="{{ url_for('list_files') }}">← Back to list</a> |
-        <a href="{{ url_for('logout') }}">Logout</a>
-    </p>
-</body>
-</html>
+        {% if page > 1 %}
+        <a href="?page=1" title="First Page">&laquo;&laquo;</a>
+        <a href="?page={{ page - 1 }}" title="Previous">&laquo;</a>
+        {% endif %}
+
+        <!-- Logic to show limited page numbers if too many pages -->
+        <!-- Simplified for now to show all, or we can use the previous logic -->
+        {% for p in range(1, total_pages + 1) %}
+        <!-- Show simple window around current page -->
+        {% if p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %} {% if p==page %} <a
+            href="?page={{ p }}" class="active">{{ p }}</a>
+            {% else %}
+            <a href="?page={{ p }}">{{ p }}</a>
+            {% endif %}
+            {% elif p == page - 3 or p == page + 3 %}
+            <span style="padding: 8px; color: #8b949e;">...</span>
+            {% endif %}
+            {% endfor %}
+
+            {% if page < total_pages %} <a href="?page={{ page + 1 }}" title="Next">&raquo;</a>
+                <a href="?page={{ total_pages }}" title="Last Page">&raquo;&raquo;</a>
+                {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

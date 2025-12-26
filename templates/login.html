@@ -1,78 +1,33 @@
-<!doctype html>
-<html>
-<head>
-    <title>Login</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
-        .login-container {
-            background-color: white;
-            padding: 20px;
-            border-radius: 5px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            width: 300px;
-        }
-        h2 {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        .form-group {
-            margin-bottom: 15px;
-        }
-        label {
-            display: block;
-            margin-bottom: 5px;
-        }
-        input[type="text"], input[type="password"] {
-            width: 100%;
-            padding: 8px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            box-sizing: border-box;
-        }
-        button {
-            width: 100%;
-            padding: 10px;
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-        button:hover {
-            background-color: #45a049;
-        }
-        .error {
-            color: red;
-            text-align: center;
-            margin-bottom: 10px;
-        }
-    </style>
-</head>
-<body>
-    <div class="login-container">
-        <h2>Admin Login</h2>
+{% extends 'base.html' %}
+
+{% block title %}Login - YT Manager{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="card auth-card">
+        <h2 class="text-center">Welcome Back</h2>
         {% if error %}
-            <div class="error">{{ error }}</div>
+        <div
+            style="background: rgba(218, 54, 51, 0.1); color: #ff7b72; padding: 10px; border-radius: 6px; margin-bottom: 20px; text-align: center;">
+            {{ error }}
+        </div>
         {% endif %}
+
         <form method="POST">
             <div class="form-group">
-                <label for="username">Username:</label>
-                <input type="text" id="username" name="username" required>
+                <label for="username" style="display: block; margin-bottom: 8px; font-weight: 500;">Username</label>
+                <input type="text" id="username" name="username" class="form-control" placeholder="Enter username"
+                    required>
             </div>
-            <div class="form-group">
-                <label for="password">Password:</label>
-                <input type="password" id="password" name="password" required>
+
+            <div class="form-group" style="margin-top: 15px;">
+                <label for="password" style="display: block; margin-bottom: 8px; font-weight: 500;">Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="Enter password"
+                    required>
             </div>
-            <button type="submit">Login</button>
+
+            <button type="submit" class="btn btn-block" style="margin-top: 20px;">Sign In</button>
         </form>
     </div>
-</body>
-</html>
+</div>
+{% endblock %}

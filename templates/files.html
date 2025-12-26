@@ -1,29 +1,29 @@
-<!doctype html>
-<html>
+{% extends 'base.html' %}
 
-<head>
-    <title>Saved Playlists</title>
-</head>
+{% block title %}My Library - YT Manager{% endblock %}
 
-<body>
-    <h2>Saved Playlist JSON Files</h2>
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <h2>Saved Playlists</h2>
+    <a href="{{ url_for('index') }}" class="btn" style="font-size: 0.9rem;">+ New Archive</a>
+</div>
 
-    <ul>
-        {% for file in files %}
-        <li>
-            <a href="{{ url_for('view_file', filename=file.filename) }}">
-                {{ file.title }}
-            </a>
-        </li>
-        {% else %}
-        <li>No playlists saved yet.</li>
-        {% endfor %}
-    </ul>
-
-    <p>
-        <a href="{{ url_for('index') }}">← Back</a> |
-        <a href="{{ url_for('logout') }}">Logout</a>
-    </p>
-</body>
-
-</html>
+{% if files %}
+<div class="file-grid">
+    {% for file in files %}
+    <a href="{{ url_for('view_file', filename=file.filename) }}" class="file-card" style="text-decoration: none;">
+        <div class="file-title">{{ file.title }}</div>
+        <div class="text-muted" style="margin-top: auto;">
+            {{ file.filename }}
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card text-center" style="padding: 60px;">
+    <h3 style="color: #8b949e;">No playlists saved yet</h3>
+    <p style="margin-bottom: 20px;">Extract your first playlist to get started.</p>
+    <a href="{{ url_for('index') }}" class="btn">Go to Extractor</a>
+</div>
+{% endif %}
+{% endblock %}
