@@ -4,6 +4,9 @@ from flask import Flask, render_template, request, redirect, url_for, abort, ses
 import yt_dlp
 from functools import wraps
 import hashlib
+from dotenv import load_dotenv
+
+load_dotenv()
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data", "playlists")
@@ -13,9 +16,15 @@ os.makedirs(DATA_DIR, exist_ok=True)
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'your-secret-key-change-this-in-production')
 
-# Simple authentication - hardcoded credentials
-ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME', 'admin')
-ADMIN_PASSWORD_HASH = os.environ.get('ADMIN_PASSWORD_HASH', hashlib.sha256('password123'.encode()).hexdigest())  # Default password: password123
+# Simple authentication
+ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME')
+
+# Check for raw password in environment variables first
+admin_password = os.environ.get('ADMIN_PASSWORD')
+if admin_password:
+    ADMIN_PASSWORD_HASH = hashlib.sha256(admin_password.encode()).hexdigest()
+else:
+    ADMIN_PASSWORD_HASH = os.environ.get('ADMIN_PASSWORD_HASH')
 
 
 def login_required(f):
