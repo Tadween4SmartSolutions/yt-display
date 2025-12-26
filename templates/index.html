@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head>
+    <title>YouTube Playlist Extractor</title>
+</head>
+<body>
+    <h2>YouTube Playlist Extractor</h2>
+
+    <form method="post">
+        <input type="url"
+               name="playlist_url"
+               placeholder="Paste playlist URL here"
+               required
+               style="width:400px;">
+        <br><br>
+        <button type="submit">Extract & Save</button>
+    </form>
+
+    <p>
+        <a href="{{ url_for('list_files') }}">View saved playlists</a> |
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </p>
+</body>
+</html>
